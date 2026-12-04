@@ -5,7 +5,6 @@
 #include "location.hpp"
 #include "season.hpp"
 #include "lunar_phase.hpp"
-#include "lazy.hpp"
 #include <array>
 
 namespace calendrical::time_and_astronomy {
@@ -390,10 +389,13 @@ namespace calendrical::time_and_astronomy {
         return universal_from_dynamic(approx + correction + extra + additional);
     }
 
-    static const lazy<moment_t> zero_new_moon{[] { return nth_new_moon(0); }};
+    static const moment_t& zero_new_moon() {
+        static const moment_t value = nth_new_moon(0);
+        return value;
+    }
 
     moment_t new_moon_before(const moment_t& t) {
-        const auto t0 = *zero_new_moon;
+        const auto t0 = zero_new_moon();
         const auto psi = lunar_phase(t);
         // Convert rounded lunation estimate to integer index for nth_new_moon search
         const auto n = static_cast<int64_t>(std::round((t - t0).days() / mean_synodic_month - psi / angle_t::full_circle));
@@ -401,7 +403,7 @@ namespace calendrical::time_and_astronomy {
         return nth_new_moon(a);
     }
     moment_t new_moon_on_or_after(const moment_t& t) {
-        const auto t0 = *zero_new_moon;
+        const auto t0 = zero_new_moon();
         const auto psi = lunar_phase(t);
         // Convert rounded lunation estimate to integer index for nth_new_moon search
         const auto n = static_cast<int64_t>(std::round((t - t0).days() / mean_synodic_month - psi / angle_t::full_circle));
@@ -523,7 +525,7 @@ namespace calendrical::time_and_astronomy {
 
     angle_t lunar_phase(const moment_t& t) {
         const auto psi = mod(lunar_longitude(t) - solar_longitude(t), 360);
-        const auto t0 = *zero_new_moon;
+        const auto t0 = zero_new_moon();
         // Convert rounded lunation estimate to integer index for nth_new_moon
         const auto n = static_cast<int64_t>(std::round((t - t0).days() / mean_synodic_month));
         if (const auto psi1 = 360_deg * mod((t - nth_new_moon(n)).days() / mean_synodic_month, 1); abs(psi - psi1) > 180_deg)
