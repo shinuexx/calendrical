@@ -31,9 +31,10 @@ Entries up to 0.2.0 were reconstructed from the merged pull requests.
 
 ### Removed
 
-- Breaking in 0.3.0: `polynomial.hpp` and `lazy.hpp` are now internal, including
-  `polynomial<N>`, `make_polynomial`, `lazy<T>` and `make_deferred_default_lazy`
+- Breaking in 0.3.0: `polynomial.hpp`, `polynomial<N>` and `make_polynomial` are now internal
   ([#35](https://github.com/shinuexx/calendrical/issues/35)).
+- Breaking in 0.3.0: removed `lazy.hpp`, `lazy<T>` and `make_deferred_default_lazy`
+  ([#40](https://github.com/shinuexx/calendrical/issues/40)).
 - Breaking in 0.3.0: the scalar `is_integer` and `sign`, conversion constants `D2R` and
   `R2D`, `in`, `not_in` and the generic enum subtraction operator were removed from the
   supported API. `sigma`, `pi`, `least_passing`, `last_passing`, `binary_search`,
