@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include "algorithms.hpp"
 #include <limits>
 #include <stdexcept>
 
@@ -177,21 +178,21 @@ namespace tests {
     TEST(helpers_validation, least_passing_guard_exceeded) {
         // Predicate that is never satisfied
         auto never_true = [](const int64_t&) { return false; };
-        EXPECT_THROW(least_passing(never_true, 0), std::runtime_error);
+        EXPECT_THROW(calendrical::detail::least_passing(never_true, 0), std::runtime_error);
 
         // Predicate satisfied within guard
         auto satisfied = [](const int64_t& x) { return x >= 10; };
-        EXPECT_EQ(least_passing(satisfied, 0), 10);
+        EXPECT_EQ(calendrical::detail::least_passing(satisfied, 0), 10);
     }
 
     TEST(helpers_validation, last_passing_guard_exceeded) {
         // Predicate that is always true (never transitions to false within guard)
         auto always_true = [](const int64_t&) { return true; };
-        EXPECT_THROW(last_passing(always_true, 0), std::runtime_error);
+        EXPECT_THROW(calendrical::detail::last_passing(always_true, 0), std::runtime_error);
 
         // Normal boundary
         auto boundary = [](const int64_t& x) { return x < 10; };
-        EXPECT_EQ(last_passing(boundary, 0), 9);
+        EXPECT_EQ(calendrical::detail::last_passing(boundary, 0), 9);
     }
 
     TEST(helpers_validation, passing_searches_do_not_overflow) {
@@ -200,25 +201,25 @@ namespace tests {
         auto always = [](const int64_t&) { return true; };
         auto never = [](const int64_t&) { return false; };
 
-        EXPECT_EQ(least_passing(always, max), max);
-        EXPECT_THROW(least_passing(never, max - 1), std::runtime_error);
-        EXPECT_EQ(last_passing(never, max), max - 1);
-        EXPECT_THROW(last_passing(always, max - 1), std::runtime_error);
-        EXPECT_THROW(last_passing(never, min), std::runtime_error);
+        EXPECT_EQ(calendrical::detail::least_passing(always, max), max);
+        EXPECT_THROW(calendrical::detail::least_passing(never, max - 1), std::runtime_error);
+        EXPECT_EQ(calendrical::detail::last_passing(never, max), max - 1);
+        EXPECT_THROW(calendrical::detail::last_passing(always, max - 1), std::runtime_error);
+        EXPECT_THROW(calendrical::detail::last_passing(never, min), std::runtime_error);
 
         // Guard: d0 .. d0 + 400 inclusive are checked.
-        EXPECT_EQ(least_passing([](const int64_t& x) { return x >= 400; }, 0), 400);
-        EXPECT_THROW(least_passing([](const int64_t& x) { return x >= 401; }, 0), std::runtime_error);
+        EXPECT_EQ(calendrical::detail::least_passing([](const int64_t& x) { return x >= 400; }, 0), 400);
+        EXPECT_THROW(calendrical::detail::least_passing([](const int64_t& x) { return x >= 401; }, 0), std::runtime_error);
     }
 
     TEST(helpers_validation, binary_search_non_converging) {
         // psi never returns true (never terminates naturally)
         auto psi_never = [](const double&, const double&) { return false; };
         auto phi = [](const double& x) { return x >= 5.0; };
-        EXPECT_THROW(binary_search(phi, psi_never, 0.0, 10.0), std::runtime_error);
+        EXPECT_THROW(calendrical::detail::binary_search(phi, psi_never, 0.0, 10.0), std::runtime_error);
 
         // Normal convergence
         auto psi_normal = [](const double& l, const double& u) { return u - l < 1e-4; };
-        EXPECT_NEAR(binary_search(phi, psi_normal, 0.0, 10.0), 5.0, 1e-3);
+        EXPECT_NEAR(calendrical::detail::binary_search(phi, psi_normal, 0.0, 10.0), 5.0, 1e-3);
     }
 }

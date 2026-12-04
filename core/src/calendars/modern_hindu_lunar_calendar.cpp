@@ -1,4 +1,5 @@
 #include "calendars/modern_hindu_lunar_calendar.hpp"
+#include "algorithms.hpp"
 #include <array>
 #include <cmath>
 
@@ -43,7 +44,7 @@ namespace calendrical::calendars {
         }
         const auto T = est - interval_modulus(hindu_lunar_day_from_moment(moment_t{ est + 0.25 }) - day, -15, 15);
         const std::array<int64_t, 2> dates{day, adjusted_remainder(day + 1, 30)};
-        const auto ddate = fixed_date_t{ least_passing([&](const int64_t& d) { return in(dates, hindu_lunar_day_from_moment(hindu_sunrise(fixed_date_t{ d }))); }, T - 1) };
+        const auto ddate = fixed_date_t{ detail::least_passing([&](const int64_t& d) { return detail::in(dates, hindu_lunar_day_from_moment(hindu_sunrise(fixed_date_t{ d }))); }, T - 1) };
         return leap_day ? ddate + 1 : ddate;
     }
     int32_t modern_hindu_lunar_calendar::get_year(const fixed_date_t& date) const

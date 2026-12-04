@@ -34,6 +34,13 @@ Entries up to 0.2.0 were reconstructed from the merged pull requests.
 - Breaking in 0.3.0: `polynomial.hpp` and `lazy.hpp` are now internal, including
   `polynomial<N>`, `make_polynomial`, `lazy<T>` and `make_deferred_default_lazy`
   ([#35](https://github.com/shinuexx/calendrical/issues/35)).
+- Breaking in 0.3.0: the scalar `is_integer` and `sign`, conversion constants `D2R` and
+  `R2D`, `in`, `not_in` and the generic enum subtraction operator were removed from the
+  supported API. `sigma`, `pi`, `least_passing`, `last_passing`, `binary_search`,
+  `inverse_angular`, `make_predicate`, `make_value_function` and their callable aliases
+  are internal. The top-level `type_name.hpp` and public `calendrical::type_name<T>()`
+  were replaced by an installed detail header for interval formatting
+  ([#35](https://github.com/shinuexx/calendrical/issues/35)).
 - `CMakePresets.json` and the README section on configuring with a preset; configure with
   `cmake -S . -B build` as described in the README.
 

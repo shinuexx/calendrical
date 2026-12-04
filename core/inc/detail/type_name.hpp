@@ -1,0 +1,62 @@
+#pragma once
+
+#include <string_view>
+
+namespace calendrical::detail {
+    /**
+     * @brief Returns a compile-time string view describing type `T`.
+     *
+     * The implementation extracts the type name from compiler-specific function
+     * signature strings.
+     */
+    template <typename T>
+    constexpr std::string_view type_name();
+
+    template <>
+    /** @brief Specialized type name for `void`. */
+    constexpr std::string_view type_name<void>()
+    {
+        return std::string_view{ "void" };
+    }
+
+    /** @brief Probe type used to infer compiler-specific wrapper formatting. */
+    using type_name_prober = void;
+
+    template <typename T>
+    /** @brief Returns the raw compiler signature string containing `T`. */
+    constexpr std::string_view wrapped_type_name()
+    {
+#ifdef __clang__
+        return __PRETTY_FUNCTION__;
+#elif defined(__GNUC__)
+        return __PRETTY_FUNCTION__;
+#elif defined(_MSC_VER)
+        return __FUNCSIG__;
+#else
+#error "Unsupported compiler"
+#endif
+    }
+
+    /** @brief Prefix length before the extracted type name inside the wrapper. */
+    constexpr std::size_t wrapped_type_name_prefix_length()
+    {
+        return wrapped_type_name<type_name_prober>().find(type_name<type_name_prober>());
+    }
+
+    /** @brief Suffix length after the extracted type name inside the wrapper. */
+    constexpr std::size_t wrapped_type_name_suffix_length()
+    {
+        return wrapped_type_name<type_name_prober>().length() - wrapped_type_name_prefix_length() - type_name<type_name_prober>().length();
+    }
+
+    template <typename T>
+    /** @brief Returns a trimmed compiler-derived type name for `T`. */
+    constexpr std::string_view type_name()
+    {
+        constexpr auto wrapped_name = wrapped_type_name<T>();
+        constexpr auto prefix_length = wrapped_type_name_prefix_length();
+        constexpr auto suffix_length = wrapped_type_name_suffix_length();
+        constexpr auto type_name_length = wrapped_name.length() - prefix_length - suffix_length;
+        return wrapped_name.substr(prefix_length, type_name_length);
+    }
+}

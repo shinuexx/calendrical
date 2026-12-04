@@ -1,14 +1,10 @@
+#include "algorithms.hpp"
 #include "helpers.hpp"
 #include <cmath>
 #include <limits>
 #include <stdexcept>
 
 namespace calendrical{
-    bool is_integer(double x)
-    {
-        return std::isfinite(x) && std::fmod(x, 1) == 0;
-    }
-
     double floor_div(double x, double y)
     {
         if (y == 0.0)
@@ -28,6 +24,13 @@ namespace calendrical{
         if (a == b)
             return x;
         return a + mod(x - a, b - a);
+    }
+}
+
+namespace calendrical::detail {
+    bool is_integer(double x)
+    {
+        return std::isfinite(x) && std::fmod(x, 1) == 0;
     }
 
     int64_t sigma(const predicate_t<int64_t> &p, const value_function_t<int64_t>& f, int64_t k)
