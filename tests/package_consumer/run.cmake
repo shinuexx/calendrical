@@ -25,10 +25,12 @@ execute_process(
     COMMAND "${CMAKE_COMMAND}" --install "${BUILD_DIR}" --prefix "${prefix}" ${config_args}
     COMMAND_ERROR_IS_FATAL ANY)
 
-file(GLOB_RECURSE installed_polynomial_headers "${prefix}/polynomial.hpp")
-if (installed_polynomial_headers)
-    message(FATAL_ERROR "Private polynomial.hpp was installed: ${installed_polynomial_headers}")
-endif()
+foreach(private_header polynomial.hpp lazy.hpp)
+    file(GLOB_RECURSE installed_private_headers "${prefix}/${private_header}")
+    if (installed_private_headers)
+        message(FATAL_ERROR "Private ${private_header} was installed: ${installed_private_headers}")
+    endif()
+endforeach()
 
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" -B "${consumer_build}"

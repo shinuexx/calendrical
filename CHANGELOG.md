@@ -31,8 +31,9 @@ Entries up to 0.2.0 were reconstructed from the merged pull requests.
 
 ### Removed
 
-- Breaking in 0.3.0: `polynomial.hpp`, `polynomial<N>` and `make_polynomial` are now internal to the library (#35).
-
+- Breaking in 0.3.0: `polynomial.hpp` and `lazy.hpp` are now internal, including
+  `polynomial<N>`, `make_polynomial`, `lazy<T>` and `make_deferred_default_lazy`
+  ([#35](https://github.com/shinuexx/calendrical/issues/35)).
 - `CMakePresets.json` and the README section on configuring with a preset; configure with
   `cmake -S . -B build` as described in the README.
 
