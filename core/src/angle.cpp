@@ -1,4 +1,5 @@
 #include "angle.hpp"
+#include "algorithms.hpp"
 #include "helpers.hpp"
 #include <cmath>
 
@@ -31,7 +32,7 @@ namespace calendrical {
             return angle_t{std::numeric_limits<double>::quiet_NaN()};
         double r;
         if (x == 0)
-            r = sign(y) * 90;
+            r = calendrical::detail::sign(y) * 90;
         else {
             const auto a = degrees(std::atan(y / x));
             r = x >= 0 ? a : a + 180;

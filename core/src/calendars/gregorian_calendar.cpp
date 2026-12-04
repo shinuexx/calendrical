@@ -1,4 +1,5 @@
 #include "calendars/gregorian_calendar.hpp"
+#include "algorithms.hpp"
 #include <array>
 
 namespace calendrical::calendars{
@@ -86,7 +87,7 @@ namespace calendrical::calendars{
     // ReSharper disable once CppMemberFunctionMayBeStatic
     bool gregorian_calendar::is_leap_year(int32_t year) const { // NOLINT(*-convert-member-functions-to-static)
         constexpr std::array<int64_t, 3> non_leap_years = {100, 200, 300};
-        return 0 == mod(year, 4) && !in(non_leap_years, mod(year, 400));
+        return 0 == mod(year, 4) && !calendrical::detail::in(non_leap_years, mod(year, 400));
     }
 
     fixed_date_t gregorian_calendar::get_year_end(int32_t year) const {

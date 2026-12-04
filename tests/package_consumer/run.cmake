@@ -32,6 +32,13 @@ foreach(private_header polynomial.hpp lazy.hpp)
     endif()
 endforeach()
 
+file(GLOB_RECURSE installed_type_name_headers "${prefix}/type_name.hpp")
+foreach(header IN LISTS installed_type_name_headers)
+    if(NOT header MATCHES "/detail/type_name[.]hpp$")
+        message(FATAL_ERROR "Top-level type_name.hpp was installed: ${header}")
+    endif()
+endforeach()
+
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -S "${SOURCE_DIR}" -B "${consumer_build}"
         -G "${GENERATOR}" ${platform_args}

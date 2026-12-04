@@ -1,4 +1,5 @@
 #include "calendars/roman_calendar.hpp"
+#include "algorithms.hpp"
 #include <array>
 #include "helpers.hpp"
 
@@ -51,7 +52,7 @@ namespace calendrical::calendars{
             a = m_julian.to_fixed({ date.year, date.month, nones_of_month(date.month) });
         else if (date.event == roman_event::ides)
             a = m_julian.to_fixed({ date.year, date.month, ides_of_month(date.month) });
-        b = is_leap_year(date.year) && date.month == month::march && date.event == roman_event::kalends && in(interval_closed_between(6, 16), date.count) ? 0 : 1;
+        b = is_leap_year(date.year) && date.month == month::march && date.event == roman_event::kalends && interval_closed_between(6, 16).contains(date.count) ? 0 : 1;
         c = date.leap ? 1 : 0;
         return a - date.count + b + c;
     }
@@ -59,21 +60,21 @@ namespace calendrical::calendars{
     month roman_calendar::get_month(const fixed_date_t &date) const { return to_date(date).month; }
     // ReSharper disable once CppMemberFunctionMayBeStatic
     int32_t roman_calendar::ides_of_month(month m) const { // NOLINT(*-convert-member-functions-to-static)
-        return in(std::array{ month::march, month::may, month::july, month::october }, m) ? 15 : 13;
+        return calendrical::detail::in(std::array{ month::march, month::may, month::july, month::october }, m) ? 15 : 13;
     }
     int32_t roman_calendar::nones_of_month(month m) const {
         return ides_of_month(m) - 8;
     }
     // ReSharper disable once CppMemberFunctionMayBeStatic
     int32_t roman_calendar::julian_year_from_auc(int32_t year) const { // NOLINT(*-convert-member-functions-to-static)
-        if (in(interval_closed_between(1, -year_rome_founded), year)) {
+        if (interval_closed_between(1, -year_rome_founded).contains(year)) {
             return year + year_rome_founded - 1;
         }
         return year + year_rome_founded;
     }
     // ReSharper disable once CppMemberFunctionMayBeStatic
     int32_t roman_calendar::auc_year_from_julian(int32_t year) const { // NOLINT(*-convert-member-functions-to-static)
-        if (in(interval_closed_between(year_rome_founded, -1), year)) {
+        if (interval_closed_between(year_rome_founded, -1).contains(year)) {
             return year - year_rome_founded + 1;
         }
         return year - year_rome_founded;

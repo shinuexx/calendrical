@@ -1,4 +1,5 @@
 #include "calendars/french_calendar.hpp"
+#include "algorithms.hpp"
 #include "time_and_astronomy.hpp"
 #include "season.hpp"
 #include <cmath>
@@ -15,7 +16,7 @@ namespace calendrical::calendars{
     fixed_date_t french_calendar::new_year_on_or_before(const fixed_date_t& date) const
     {
         const auto approx = estimate_prior_solar_longitude(season::autumn, midnight_in_paris(date));
-        return fixed_date_t{ least_passing([&](const int64_t& day) { return angle_t{season::autumn} <= solar_longitude(midnight_in_paris(fixed_date_t{ day })); }, (floor(approx) - 1).value()) };
+        return fixed_date_t{ calendrical::detail::least_passing([&](const int64_t& day) { return angle_t{season::autumn} <= solar_longitude(midnight_in_paris(fixed_date_t{ day })); }, (floor(approx) - 1).value()) };
     }
 
     fixed_date_t french_calendar::get_new_year(int32_t year) const
