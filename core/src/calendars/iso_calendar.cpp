@@ -44,7 +44,7 @@ namespace calendrical::calendars{
     bool iso_calendar::is_long_year(int32_t year) const {
         const auto jan1 = m_gregorian->get_new_year(year).get_weekday();
         const auto dec31 = m_gregorian->get_year_end(year).get_weekday();
-        return calendrical::detail::in(std::array{jan1, dec31}, weekday::thursday);
+        return detail::in(std::array{jan1, dec31}, weekday::thursday);
     }
 
     // ReSharper disable once CppMemberFunctionMayBeStatic

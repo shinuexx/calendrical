@@ -1,3 +1,4 @@
+#include <array>
 #include "calendars/icelandic_calendar.hpp"
 #include "calendars/gregorian_calendar.hpp"
 #include <numeric>

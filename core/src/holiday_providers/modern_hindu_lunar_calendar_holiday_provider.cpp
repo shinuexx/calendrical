@@ -58,7 +58,7 @@ namespace calendrical::holiday_providers {
         const auto expunged = lmonth != mid.month;
         const lunar_date ldate{ mid.year, mid.month, mid.leap_month, lday, false };
         if (expunged) {
-            return fixed_date_t{ calendrical::detail::least_passing(
+            return fixed_date_t{ detail::least_passing(
                            [&](const int64_t &d) { return m_lunar->hindu_lunar_on_or_before(m_lunar->to_date(fixed_date_t{ d }), ldate); },
                            try_.value()) -
                    1 };

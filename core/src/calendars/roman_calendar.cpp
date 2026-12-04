@@ -60,7 +60,7 @@ namespace calendrical::calendars{
     month roman_calendar::get_month(const fixed_date_t &date) const { return to_date(date).month; }
     // ReSharper disable once CppMemberFunctionMayBeStatic
     int32_t roman_calendar::ides_of_month(month m) const { // NOLINT(*-convert-member-functions-to-static)
-        return calendrical::detail::in(std::array{ month::march, month::may, month::july, month::october }, m) ? 15 : 13;
+        return detail::in(std::array{ month::march, month::may, month::july, month::october }, m) ? 15 : 13;
     }
     int32_t roman_calendar::nones_of_month(month m) const {
         return ides_of_month(m) - 8;

@@ -38,7 +38,7 @@ namespace calendrical::calendars {
         dates.push_back(fixed_date_t::end_of_time);
         std::ranges::sort(dates);
         const auto begin = dates.begin();
-        const auto n = calendrical::detail::last_passing([&](const int64_t& i) {
+        const auto n = detail::last_passing([&](const int64_t& i) {
             return new_moon_after(noon(*std::next(begin, i))) <= date;
             }, 0);
         return new_moon_after(noon(*std::next(begin, n)));

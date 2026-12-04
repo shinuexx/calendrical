@@ -9,7 +9,7 @@ namespace calendrical::calendars {
     hebrew_month hebrew_calendar::get_month(const fixed_date_t& date, int32_t year) const {
         auto start = date < to_fixed({ year, hebrew_month::nisan, 1 }) ? hebrew_month::tishri : hebrew_month::nisan;
         // Scoped enum hebrew_month converted to int64_t search bound for least_passing
-        auto month = calendrical::detail::least_passing([&](int64_t m) {
+        auto month = detail::least_passing([&](int64_t m) {
             auto hm = static_cast<hebrew_month>(m);
             return date <= to_fixed({ year, hm, last_day_of_month(year, hm) });
             }, static_cast<int64_t>(start));
@@ -49,7 +49,7 @@ namespace calendrical::calendars {
 
     int32_t hebrew_calendar::get_year(const fixed_date_t& date) const {
         const auto approx = floor_div(98496 * (date - ms_epoch), 35975351) + 1;
-        const auto year = calendrical::detail::last_passing([&](int64_t y){ return get_new_year(static_cast<int32_t>(y)) <= date; }, approx - 1);
+        const auto year = detail::last_passing([&](int64_t y){ return get_new_year(static_cast<int32_t>(y)) <= date; }, approx - 1);
         return static_cast<int32_t>(year);
     }
 
@@ -69,9 +69,9 @@ namespace calendrical::calendars {
         const auto f = [&](int64_t m) -> int64_t { return last_day_of_month(year, static_cast<hebrew_month>(m)); };
         int64_t a;
         if (month < hebrew_month::tishri)
-            a = calendrical::detail::sigma(p, f, static_cast<int64_t>(hebrew_month::tishri)) + calendrical::detail::sigma(p2, f, static_cast<int64_t>(hebrew_month::nisan));
+            a = detail::sigma(p, f, static_cast<int64_t>(hebrew_month::tishri)) + detail::sigma(p2, f, static_cast<int64_t>(hebrew_month::nisan));
         else
-            a = calendrical::detail::sigma(p2, f, static_cast<int64_t>(hebrew_month::tishri));
+            a = detail::sigma(p2, f, static_cast<int64_t>(hebrew_month::tishri));
         return get_new_year(year) + day - 1 + a;
     }
 
@@ -109,7 +109,7 @@ namespace calendrical::calendars {
             extra = { weekday::monday, weekday::wednesday, weekday::friday };
         else if (hmonth == hebrew_month::kislev && hday == 30)
             extra = { weekday::monday };
-        else if (calendrical::detail::in(std::array{ hebrew_month::kislev, hebrew_month::shevat }, hmonth) || (hmonth == hebrew_month::adar && hday < 30))
+        else if (detail::in(std::array{ hebrew_month::kislev, hebrew_month::shevat }, hmonth) || (hmonth == hebrew_month::adar && hday < 30))
             extra = { weekday::sunday, weekday::monday };
         else
             extra = { weekday::sunday };

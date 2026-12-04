@@ -118,7 +118,7 @@ namespace calendrical::time_and_astronomy {
             - 0.5 * y * y * sin(4 * l)
             - 1.25 * eccentricity * eccentricity * sin(2 * anomaly);
         equation /= 2 * std::numbers::pi;
-        return moment_t{ calendrical::detail::sign(equation) * std::min(std::abs(equation), 0.5) };
+        return moment_t{ detail::sign(equation) * std::min(std::abs(equation), 0.5) };
     }
 
     moment_t apparent_from_local(const moment_t& t, const location& location)
@@ -264,7 +264,7 @@ namespace calendrical::time_and_astronomy {
         const auto T = t + rate * mod(l - solar_longitude(t), 360).degrees();
         const auto a = std::max(t, T - 5);
         const auto b = T + 5;
-        return moment_t{ calendrical::detail::inverse_angular(calendrical::detail::make_value_function(solar_longitude), l.degrees(), a.days(), b.days()) };
+        return moment_t{ detail::inverse_angular(detail::make_value_function(solar_longitude), l.degrees(), a.days(), b.days()) };
     }
     moment_t season_in_gregorian(const angle_t& season, int32_t year)
     {
@@ -397,7 +397,7 @@ namespace calendrical::time_and_astronomy {
         const auto psi = lunar_phase(t);
         // Convert rounded lunation estimate to integer index for nth_new_moon search
         const auto n = static_cast<int64_t>(std::round((t - t0).days() / mean_synodic_month - psi / angle_t::full_circle));
-        const auto a = calendrical::detail::last_passing([&t](const int64_t& k) { return nth_new_moon(k) < t; }, n - 1);
+        const auto a = detail::last_passing([&t](const int64_t& k) { return nth_new_moon(k) < t; }, n - 1);
         return nth_new_moon(a);
     }
     moment_t new_moon_on_or_after(const moment_t& t) {
@@ -405,7 +405,7 @@ namespace calendrical::time_and_astronomy {
         const auto psi = lunar_phase(t);
         // Convert rounded lunation estimate to integer index for nth_new_moon search
         const auto n = static_cast<int64_t>(std::round((t - t0).days() / mean_synodic_month - psi / angle_t::full_circle));
-        const auto a = calendrical::detail::least_passing([&t](const int64_t& k) { return nth_new_moon(k) >= t; }, n);
+        const auto a = detail::least_passing([&t](const int64_t& k) { return nth_new_moon(k) >= t; }, n);
         return nth_new_moon(a);
     }
 
@@ -535,13 +535,13 @@ namespace calendrical::time_and_astronomy {
         const auto T = t - mean_synodic_month * (mod(lunar_phase(t) - psi, 360) / angle_t::full_circle);
         const auto a = T - 2;
         const auto b = std::min(t, T + 2);
-        return moment_t{ calendrical::detail::inverse_angular(calendrical::detail::make_value_function(lunar_phase), psi.degrees(), a.days(), b.days()) };
+        return moment_t{ detail::inverse_angular(detail::make_value_function(lunar_phase), psi.degrees(), a.days(), b.days()) };
     }
     moment_t lunar_phase_at_or_after(const angle_t& psi, const moment_t& t) {
         const auto T = t + mean_synodic_month * (mod(psi - lunar_phase(t), 360) / angle_t::full_circle);
         const auto a = std::max(t, T - 2);
         const auto b = T + 2;
-        return moment_t{ calendrical::detail::inverse_angular(calendrical::detail::make_value_function(lunar_phase), psi.degrees(), a.days(), b.days()) };
+        return moment_t{ detail::inverse_angular(detail::make_value_function(lunar_phase), psi.degrees(), a.days(), b.days()) };
     }
 
     static constexpr auto lunar_latitude_table = std::array{
@@ -806,7 +806,7 @@ namespace calendrical::time_and_astronomy {
         const auto lat = location.latitude;
         const auto offset = alt / (4 * (90_deg - abs(lat)));
         const auto approx = waning ? (offset > 0 ? t.add(1 - offset) : t.subtract(offset)) : t.add(0.5 + offset);
-        const moment_t rise = moment_t{ calendrical::detail::binary_search(
+        const moment_t rise = moment_t{ detail::binary_search(
             [&location](const double& x) { return observed_lunar_altitude(moment_t{ x }, location) > 0_deg; },
             [](const double& l, const double& u) { return u - l < min1.days(); },
             approx.subtract(0.25).days(),
@@ -824,7 +824,7 @@ namespace calendrical::time_and_astronomy {
         const auto lat = location.latitude;
         const auto offset = alt / (4 * (90_deg - abs(lat)));
         const auto approx = waxing ? (offset > 0 ? t.add(offset) : t.add(1 + offset)) : t.add(0.5 - offset);
-        const moment_t rise = moment_t{ calendrical::detail::binary_search(
+        const moment_t rise = moment_t{ detail::binary_search(
             [&location](const double& x) { return observed_lunar_altitude(moment_t{ x }, location) < 0_deg; },
             [](const double& l, const double& u) { return u - l < min1.days(); },
             approx.subtract(0.25).days(),
@@ -965,14 +965,14 @@ namespace calendrical::time_and_astronomy {
         const auto age = date - moon;
         const auto T = age <= 3 && !visible_crescent(date, location) ? moon.subtract(30) : moon;
         const auto f = [&](const int64_t& x) { return visible_crescent(fixed_date_t{ x }, location); };
-        return fixed_date_t{ calendrical::detail::least_passing(f, T.value()) };
+        return fixed_date_t{ detail::least_passing(f, T.value()) };
     }
     fixed_date_t phasis_on_or_after(const fixed_date_t& date, const location& location) {
         const auto moon = lunar_phase_at_or_before(lunar_phase::new_moon, moment_t{ date }).to_fixed_date();
         const auto age = date - moon;
         const auto T = 4 <= age || visible_crescent(date.subtract(1), location) ? moon.add(29) : date;
         const auto f = [&](const int64_t& x) { return visible_crescent(fixed_date_t{ x }, location); };
-        return fixed_date_t{ calendrical::detail::least_passing(f, T.value()) };
+        return fixed_date_t{ detail::least_passing(f, T.value()) };
     }
     moment_t moonlag(const fixed_date_t& date, const location& location) {
         const moment_t sun = sunset(date, location);

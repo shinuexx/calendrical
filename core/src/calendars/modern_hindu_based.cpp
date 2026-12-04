@@ -12,7 +12,7 @@ namespace calendrical::calendars {
     double modern_hindu_base::hindu_sine_table(int64_t entry)
     {
         const auto exact = 3438 * sin(entry * angle_t::dms(0, 225));
-        const auto error = 0.215 * calendrical::detail::sign(exact) * calendrical::detail::sign(std::abs(exact) - 1716);
+        const auto error = 0.215 * detail::sign(exact) * detail::sign(std::abs(exact) - 1716);
         return std::round(exact + error) / 3438.0;
     }
 
@@ -27,7 +27,7 @@ namespace calendrical::calendars {
     {
         if (amp < 0)
             return -hindu_arcsin(-amp);
-        const auto pos = calendrical::detail::least_passing([&amp](const int64_t& k) { return amp <= hindu_sine_table(k); }, 0);
+        const auto pos = detail::least_passing([&amp](const int64_t& k) { return amp <= hindu_sine_table(k); }, 0);
         const auto below = hindu_sine_table(pos - 1);
         return angle_t{ 225 / 60.0 * (pos - 1 + (amp - below) / (hindu_sine_table(pos) - below)) };
     }
@@ -77,7 +77,7 @@ namespace calendrical::calendars {
         };
         const double a = T - 1;
         const double b = std::min(t.days(), T + 1);
-        return moment_t{ calendrical::detail::binary_search([](const double& x) { return hindu_lunar_phase(moment_t{ x }) < 180_deg; }, p, a, b) };
+        return moment_t{ detail::binary_search([](const double& x) { return hindu_lunar_phase(moment_t{ x }) < 180_deg; }, p, a, b) };
     }
     int32_t modern_hindu_base::hindu_calendar_year(const moment_t& t)
     {
@@ -218,7 +218,7 @@ namespace calendrical::calendars {
         const auto T = t + hindu_sidereal_year / 360 * mod(l - hindu_solar_longitude(t), 360).degrees();
         const auto a = std::max(t, T - 5);
         const auto b = T + 5;
-        return moment_t{ calendrical::detail::inverse_angular(calendrical::detail::make_value_function(hindu_solar_longitude), l.degrees(), a.days(), b.days()) };
+        return moment_t{ detail::inverse_angular(detail::make_value_function(hindu_solar_longitude), l.degrees(), a.days(), b.days()) };
     }
 
     moment_t modern_hindu_base::mesha_samkranti(int32_t gyear)
@@ -233,7 +233,7 @@ namespace calendrical::calendars {
         const auto T = t + mod(phase - hindu_lunar_phase(t), 360).degrees() * hindu_synodic_month / 360;
         const auto a = std::max(t, T - 2);
         const auto b = T + 2;
-        return moment_t{ calendrical::detail::inverse_angular(calendrical::detail::make_value_function(hindu_lunar_phase), phase.degrees(), a.days(), b.days()) };
+        return moment_t{ detail::inverse_angular(detail::make_value_function(hindu_lunar_phase), phase.degrees(), a.days(), b.days()) };
     }
 
     fixed_date_t modern_hindu_base::hindu_lunar_new_year(int32_t gyear) const
