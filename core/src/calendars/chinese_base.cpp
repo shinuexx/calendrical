@@ -1,4 +1,5 @@
 #include "calendars/chinese_base.hpp"
+#include "algorithms.hpp"
 #include "calendars/gregorian_calendar.hpp"
 #include "time_and_astronomy.hpp"
 #include "season.hpp"
@@ -44,7 +45,7 @@ namespace calendrical::calendars{
     fixed_date_t chinese_base::winter_solstice_on_or_before(const fixed_date_t& date) const
     {
         const auto approx = estimate_prior_solar_longitude(season::winter, midnight_in_china(date + 1));
-        return fixed_date_t{ least_passing([&](const int64_t& day) { return angle_t{season::winter} < solar_longitude(midnight_in_china(fixed_date_t{ day + 1 })); }, (floor(approx) - 1).value()) };
+        return fixed_date_t{ detail::least_passing([&](const int64_t& day) { return angle_t{season::winter} < solar_longitude(midnight_in_china(fixed_date_t{ day + 1 })); }, (floor(approx) - 1).value()) };
     }
     fixed_date_t chinese_base::new_moon_on_or_after(const fixed_date_t& date) const
     {

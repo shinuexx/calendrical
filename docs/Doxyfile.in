@@ -6,6 +6,7 @@ CREATE_SUBDIRS         = NO
 
 INPUT                  = @DOXYGEN_INPUT_STR@
 RECURSIVE              = @DOXYGEN_RECURSIVE@
+EXCLUDE_PATTERNS        = */core/inc/detail/*
 FILE_PATTERNS          = *.hpp *.h *.md
 
 USE_MDFILE_AS_MAINPAGE = "@DOXYGEN_USE_MDFILE_AS_MAINPAGE@"

@@ -1,11 +1,12 @@
 #include "calendars/arithmetic_french_calendar.hpp"
+#include "algorithms.hpp"
 #include <array>
 
 namespace calendrical::calendars {
     bool arithmetic_french_calendar::is_leap_year(int32_t year) const {
         constexpr std::array<int64_t,3> years{100, 200, 300};
         return mod(year, 4) == 0
-            && !in(years, mod(year, 400))
+            && !detail::in(years, mod(year, 400))
             && mod(year, 4000) != 0;
     }
     fixed_date_t arithmetic_french_calendar::get_new_year(int32_t year) const

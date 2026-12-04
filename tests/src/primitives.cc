@@ -1,4 +1,5 @@
 #include "sample_fixed_dates.hpp"
+#include "algorithms.hpp"
 #include <gtest/gtest.h>
 #include <algorithm>
 
@@ -491,13 +492,13 @@ namespace tests {
         std::function<double(const double&)> fn = move_tracker(copies, moves);
 
         const int copies_before = *copies;
-        auto val_fn = make_value_function(std::move(fn));
+        auto val_fn = calendrical::detail::make_value_function(std::move(fn));
         // Moving std::function into lambda must not create any new copies of the functor
         EXPECT_EQ(*copies, copies_before);
         EXPECT_DOUBLE_EQ(val_fn(4.0), 12.0);
 
         static const auto test_square = [](const double& x) -> double { return x * x; };
-        auto fn_ref = make_value_function(*+test_square);
+        auto fn_ref = calendrical::detail::make_value_function(*+test_square);
         EXPECT_DOUBLE_EQ(fn_ref(3.0), 9.0);
     }
 
@@ -522,7 +523,7 @@ namespace tests {
         std::function<bool(const int64_t&)> fn = move_tracker(copies, moves);
 
         const int copies_before = *copies;
-        auto pred = make_predicate(std::move(fn));
+        auto pred = calendrical::detail::make_predicate(std::move(fn));
         EXPECT_EQ(*copies, copies_before);
         EXPECT_TRUE(pred(5));
         EXPECT_FALSE(pred(-1));

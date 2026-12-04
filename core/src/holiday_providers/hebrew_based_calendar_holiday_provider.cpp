@@ -1,4 +1,5 @@
 #include "holiday_providers/hebrew_based_calendar_holiday_provider.hpp"
+#include "algorithms.hpp"
 
 #include <algorithm>
 #include <array>
@@ -178,7 +179,7 @@ namespace calendrical::holiday_providers {
         auto hyear = year - m_gregorian_year_hebrew_epoch;
         const auto iyyar4 = m_hebrew->to_fixed({hyear, hebrew_month::iyyar, 4});
         const auto wd = iyyar4.get_weekday();
-        if (in(std::array{weekday::thursday, weekday::friday}, wd))
+        if (detail::in(std::array{weekday::thursday, weekday::friday}, wd))
             return weekday::wednesday.before(iyyar4);
         if (weekday::sunday == wd)
             return iyyar4.add(1);

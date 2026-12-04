@@ -1,7 +1,30 @@
 cmake_minimum_required(VERSION 3.20)
 project(calendrical_package_consumer LANGUAGES CXX)
 
-find_package(calendrical 0.2 CONFIG REQUIRED)
+find_package(calendrical 0.3 CONFIG REQUIRED)
+
+get_target_property(public_includes calendrical::calendrical INTERFACE_INCLUDE_DIRECTORIES)
+foreach(include_dir IN LISTS public_includes)
+    file(TO_CMAKE_PATH "${include_dir}" include_path)
+    if(include_path MATCHES "(^|/)internal/inc(/|$)")
+        message(FATAL_ERROR "Installed calendrical target exposes a private include path: ${include_dir}")
+    endif()
+endforeach()
 
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE calendrical::calendrical)
+
+# Each installed header must compile as the first include in its own translation unit.
+set(installed_headers)
+foreach(include_dir IN LISTS public_includes)
+    file(GLOB_RECURSE headers RELATIVE "${include_dir}" "${include_dir}/*.hpp")
+    list(APPEND installed_headers ${headers})
+endforeach()
+list(REMOVE_DUPLICATES installed_headers)
+add_library(installed_header_checks OBJECT)
+target_link_libraries(installed_header_checks PRIVATE calendrical::calendrical)
+foreach(header IN LISTS installed_headers)
+    set(source "${CMAKE_CURRENT_BINARY_DIR}/header_checks/${header}.cpp")
+    file(GENERATE OUTPUT "${source}" CONTENT "#include <${header}>\n")
+    target_sources(installed_header_checks PRIVATE "${source}")
+endforeach()

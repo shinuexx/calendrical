@@ -24,6 +24,7 @@ target_link_libraries(tests
     PRIVATE
         calendrical
         calendrical_cli_lib
+        calendrical_internal
         calendrical_warning_flags
 )
 

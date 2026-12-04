@@ -5,7 +5,7 @@
 #include <sstream>
 #include <string>
 
-#include "type_name.hpp"
+#include "detail/type_name.hpp"
 
 namespace calendrical {
     /**
@@ -114,7 +114,7 @@ namespace calendrical {
     std::string to_string(const interval<T>& value)
     {
         std::ostringstream oss{};
-        oss << "interval<" << calendrical::type_name<T>() << ">{type:" << calendrical::to_string(value.type) << ",min:" << value.min << ",max:" << value.max << "}";
+        oss << "interval<" << calendrical::detail::type_name<T>() << ">{type:" << calendrical::to_string(value.type) << ",min:" << value.min << ",max:" << value.max << "}";
         return oss.str();
     }
 

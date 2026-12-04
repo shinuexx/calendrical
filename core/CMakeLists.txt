@@ -114,7 +114,13 @@ set_source_files_properties(src/version.cpp
 
 target_compile_features(calendrical PUBLIC cxx_std_20)
 
-target_link_libraries(calendrical PRIVATE $<BUILD_INTERFACE:calendrical_warning_flags>)
+add_library(calendrical_internal INTERFACE)
+target_include_directories(calendrical_internal INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/internal/inc")
+
+target_link_libraries(calendrical PRIVATE
+    $<BUILD_INTERFACE:calendrical_warning_flags>
+    $<BUILD_INTERFACE:calendrical_internal>
+)
 
 target_include_directories(calendrical
     PUBLIC

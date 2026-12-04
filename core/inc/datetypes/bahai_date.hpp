@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+
 namespace calendrical::datetypes {
     /**
      * @brief Baha'i calendar date (major-cycle-year-month-day).

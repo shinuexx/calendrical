@@ -17,14 +17,13 @@ const double ratio = elapsed / 0.5_m;      // 2.5 (dimensionless)
 const bool before = earlier < t;           // moments compare with moments
 ```
 
-For algorithms that work on raw day values (such as `binary_search`,
-`inverse_angular`, polynomial evaluation or `std::` math functions), explicitly
+For algorithms that work on raw day values, such as standard math functions, explicitly
 extract the value with `t.days()`. `static_cast<double>(t)` remains available,
 but `days()` names the unit at the boundary:
 
 ```cpp
 const double c = (t - J2000).days() / 36525;  // Julian centuries
-const moment_t found{ inverse_angular(f, y, a.days(), b.days()) };
+const double elapsed_days = (b - a).days();
 ```
 
 To go back to a calendar date, use the typed rounding helpers instead of casting

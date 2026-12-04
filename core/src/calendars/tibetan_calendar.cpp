@@ -1,4 +1,5 @@
 #include "calendars/tibetan_calendar.hpp"
+#include "algorithms.hpp"
 #include "calendars/gregorian_calendar.hpp"
 #include <array>
 #include <cmath>
@@ -18,7 +19,7 @@ namespace calendrical::calendars {
             return -tibetan_sun_equation(a - 6);
         if (a > 3)
             return tibetan_sun_equation(6 - a);
-        if (is_integer(a)) {
+        if (detail::is_integer(a)) {
             const auto i = static_cast<int32_t>(a);
             return t[i];
         }
@@ -45,7 +46,7 @@ namespace calendrical::calendars {
             return -tibetan_moon_equation(a - 14);
         if (a > 7)
             return tibetan_moon_equation(14 - a);
-        if (is_integer(a)) {
+        if (detail::is_integer(a)) {
             const auto i = static_cast<int32_t>(a);
             return t[i];
         }
@@ -61,11 +62,11 @@ namespace calendrical::calendars {
         // Convert ceiled year estimate to integer search bound
         const auto years = static_cast<int64_t>(std::ceil((date - ms_epoch) / Y));
         auto year0 = static_cast<int32_t>(
-                last_passing([&](const int64_t& y) { return date >= to_fixed({static_cast<int32_t>(y), 1, false, 1, false}); }, years));
-        auto month0 = static_cast<int32_t>(last_passing(
+                detail::last_passing([&](const int64_t& y) { return date >= to_fixed({static_cast<int32_t>(y), 1, false, 1, false}); }, years));
+        auto month0 = static_cast<int32_t>(detail::last_passing(
                 [&](const int64_t& m) { return date >= to_fixed({year0, static_cast<int32_t>(m), false, 1, false}); }, 1));
         const auto est = date - to_fixed({year0, month0, false, 1, false});
-        const auto day0 = last_passing([&](const int64_t& d) { return date >= to_fixed({ year0, month0, false, static_cast<int32_t>(d), false }); }, est - 2);
+        const auto day0 = detail::last_passing([&](const int64_t& d) { return date >= to_fixed({ year0, month0, false, static_cast<int32_t>(d), false }); }, est - 2);
         auto leap_month = day0 > 30;
         auto day = static_cast<int32_t>(adjusted_remainder(day0, 30));
         auto month = static_cast<int32_t>(
