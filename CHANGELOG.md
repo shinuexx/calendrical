@@ -36,6 +36,8 @@ Entries up to 0.2.0 were reconstructed from the merged pull requests.
 - `CMakePresets.json` and the README section on configuring with a preset; configure with
   `cmake -S . -B build` as described in the README.
 
+- Breaking in 0.3.0: `lazy.hpp`, `lazy<T>` and `make_deferred_default_lazy` are now internal to the library (#35).
+
 ### Documentation
 
 - README section on explicit numeric conversions (`degrees()`, `value()`, `days()`) linking the
